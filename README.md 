@@ -1,0 +1,80 @@
+# AI-Driven False Data Injection Attack Detection and Mitigation in Smart Grids
+**An IEEE 14-Bus Benchmark-Based Cyber-Physical Security Research Prototype**
+
+---
+
+## 1. Project Title
+**AI-Driven False Data Injection Attack Detection and Mitigation in Smart Grids Using CNN-BiLSTM and Physics-Based Verification**
+
+## 2. Problem Statement
+Smart Grids rely on SCADA/RTU telemetry for state estimation and control. False Data Injection Attacks (FDIA) manipulate sensor measurements (voltage, power) to deceive the control center without triggering traditional Bad Data Detection (BDD). This can lead to economic dispatch errors, line overloads, or cascading failures.
+
+## 3. Objective
+Develop a research-grade prototype system that:
+1.  Simulates IEEE 14-bus benchmark grid telemetry.
+2.  Generates synthetic, labeled FDIA attack scenarios (4 types).
+3.  Trains a **CNN-BiLSTM** deep learning detector on temporal measurement sequences.
+4.  Implements a **Physics-Based Verification** layer (AC Power Flow Residuals) to confirm AI alerts.
+5.  Simulates **Automated Mitigation** (Quarantine + Reconstruction).
+6.  Provides a **Streamlit Dashboard** for full Attack→Detect→Defend demonstration.
+
+## 4. Dataset Sources & Provenance (Critical)
+**This system does NOT use live utility data.** All data is benchmark-derived or simulated.
+
+| Component | Source | Type | Status |
+| :--- | :--- | :--- | :--- |
+| **Grid Topology** | `pandapower.networks.case14()` | Public Benchmark | **External** (IEEE CDF / PYPOWER) |
+| **Load/Gen Profiles** | Controlled Simulation (Sinusoidal Daily Curves + Noise) | Simulation-Derived | **Generated** |
+| **Measurements (Vm, Va, P, Q)** | `pandapower.runpp` (Newton-Raphson) | Simulation-Derived | **Generated** |
+| **FDIA Labels** | Custom Attack Simulator (4 Attack Types) | Synthetic | **Generated** |
+
+**Key References:**
+*   IEEE 14-Bus Test Case: [Pandapower Docs](https://pandapower.readthedocs.io/en/stable/networks/power_system_test_cases.html)
+*   PYPOWER / IEEE Common Data Format Origin.
+
+> **Disclaimer:** *IEEE 14-bus is a benchmark/test system, not live operational utility data. Load profiles are simulated approximations. Attacks are synthetic constructs.*
+
+## 5. Why Benchmark/Simulation Data?
+1.  **Reproducibility:** Fixed topology allows exact comparison across research.
+2.  **Ground Truth:** We *know* the true physics (state) and the exact attack injection, enabling supervised learning.
+3.  **Safety/Ethics:** No real grid exposure; no sensitive utility data handling.
+4.  **Standardization:** IEEE 14-bus is the de-facto standard for FDIA literature (e.g., Liu et al., 2011).
+
+## 6. FDIA Methodology (4 Attack Types)
+1.  **Single-Bus Manipulation:** Alters P/Q at one bus (e.g., hiding generation loss).
+2.  **Multi-Bus Coordinated:** Alters measurements across a generator and adjacent loads.
+3.  **Stealthy Correlated FDIA:** Attempts to preserve local power balance (Kirchhoff) to bypass residual-based BDD.
+4.  **Gradual Ramping:** Slowly drifts voltage magnitude over time to mimic sensor drift.
+
+## 7. CNN-BiLSTM Architecture
+*   **Input:** Sequence of 20 timesteps (Voltage Magnitude @ 14 buses) → Shape `(Batch, 20, 14)`.
+*   **Layers:** `Conv1D(64, kernel=3)` → `BatchNorm` → `Dropout(0.3)` → `Bidirectional(LSTM(64))` → `Dense(32)` → `Sigmoid`.
+*   **Loss:** Binary Cross Entropy. **Optimizer:** Adam (lr=1e-3).
+*   **Training:** Chronological Split (70/15/15). **Scaler fit ONLY on Train Set** (No Leakage).
+
+## 8. Physics-Based Verification
+*   **Method:** Simplified AC Power Flow Consistency Check.
+*   **Process:** Inject telemetry measurements (P, Q, Vm) as constraints into a clean grid model. Run Newton-Raphson Power Flow.
+*   **Metric:** Mean Absolute Mismatch between Telemetry Vm/Va and Calculated Vm/Va.
+*   **Threshold:** `1e-3` p.u. (Configurable).
+*   **Note:** *Not a full Weighted Least Squares (WLS) State Estimator. Simplified for simulation speed.*
+
+## 9. Mitigation Strategy
+1.  **Quarantine:** Flag compromised measurement packets (`INTEGRITY=QUARANTINED`).
+2.  **Reconstruct:** Use Physics Verifier's converged state estimation output as "Trusted Value".
+3.  **Alert:** Log incident with timestamp, bus, original vs trusted values.
+4.  **Scope:** *Simulated software response only. No hardware actuation.*
+
+## 10. Evaluation Methodology
+*   **Dataset:** Chronological Test Set (Last 15% of simulation, **Unseen during Training**).
+*   **Metrics:** Accuracy, Precision, Recall, F1, AUC-ROC, FPR.
+*   **Baseline:** Z-Score / Residual Detector (Trained on Normal Train Data Only).
+*   **Visualization:** Confusion Matrix, ROC, PR Curves, Training History.
+
+## 11. Installation
+```bash
+git clone <repo_url>
+cd fyp_fdias_system
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt

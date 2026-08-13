@@ -1,0 +1,143 @@
+{
+    "dataset_name": "IEEE14_FDIA_Benchmark_v1.0",
+    "project_title": "AI-Driven False Data Injection Attack Detection and Mitigation in Smart Grids",
+    "creation_timestamp_utc": "2026-08-13T13:45:58.669749Z",
+    "random_seed": 42,
+    "python_version": "3.10+",
+    "key_dependencies": {
+        "pandapower": "2.15.0",
+        "tensorflow": "2.16.1",
+        "scikit-learn": "1.5.0",
+        "numpy": "1.26.4"
+    },
+    "data_components": [
+        {
+            "name": "Grid Topology",
+            "source": "pandapower.networks.case14() (IEEE Common Data Format / PYPOWER)",
+            "source_url": "https://pandapower.readthedocs.io/en/stable/networks/power_system_test_cases.html",
+            "type": "Benchmark",
+            "provenance_note": "BENCHMARK/TEST SYSTEM \u2014 NOT LIVE OPERATIONAL UTILITY DATA",
+            "variables": [
+                "bus",
+                "line",
+                "trafo",
+                "gen",
+                "load",
+                "sgen"
+            ],
+            "samples": 1,
+            "features": "N/A"
+        },
+        {
+            "name": "Load/Gen Profiles",
+            "source": "Controlled Simulation: IEEE 14-bus typical daily profiles (sinusoidal + Gaussian noise)",
+            "type": "Time Series",
+            "provenance_note": "SIMULATION-DERIVED BENCHMARK TELEMETRY \u2014 NOT REAL SMART METER DATA",
+            "variables": [
+                "p_mw",
+                "q_mvar",
+                "scaling_factor"
+            ],
+            "samples": 2000,
+            "features": "14 buses x 2 (P, Q)"
+        },
+        {
+            "name": "Telemetry Measurements",
+            "source": "pandapower.runpp (Newton-Raphson)",
+            "type": "Simulation-Derived",
+            "provenance_note": "Simulation-derived benchmark telemetry.",
+            "variables": [
+                "vm_pu",
+                "va_deg",
+                "p_mw",
+                "q_mvar",
+                "loading_percent"
+            ],
+            "samples": 2000,
+            "features": 14
+        },
+        {
+            "name": "FDIA Attack Labels",
+            "source": "Synthetic FDIA Attack Simulator (Custom Implementation)",
+            "type": "Synthetic",
+            "provenance_note": "SYNTHETIC FDIA ATTACK DATA GENERATED FROM BENCHMARK/SIMULATION TELEMETRY",
+            "variables": [
+                "label_binary",
+                "attack_type",
+                "target_bus",
+                "magnitude"
+            ],
+            "samples": 2000,
+            "features": 4,
+            "attack_distribution": {
+                "1": 83,
+                "2": 83,
+                "3": 83,
+                "4": 83
+            }
+        }
+    ],
+    "preprocessing": {
+        "scaler_type": "StandardScaler",
+        "scaler_fitted_on": "Training Set Only (Chronological Split)",
+        "scaler_params_mean": [
+            1.059999942779541,
+            1.0449999570846558,
+            1.0099999904632568,
+            1.040068501489503,
+            1.0391395684650966,
+            1.0700000524520874,
+            1.0860855196203505,
+            1.090000033378601,
+            1.0955425547701971,
+            1.0910403195449283,
+            1.0807392364740371,
+            1.0718829714400429,
+            1.0736451580694744,
+            1.0859748391594206
+        ],
+        "scaler_params_scale": [
+            1.0,
+            1.0,
+            1.0,
+            0.000287364867543781,
+            0.0002382475051450349,
+            1.0,
+            0.00033309674581786993,
+            1.0,
+            0.0005535262646869133,
+            0.0005702550464219462,
+            0.00034203346190101786,
+            0.00025421337418251856,
+            0.00034743489135561414,
+            0.0007353358186012128
+        ],
+        "sequence_length": 20,
+        "train_val_test_split": "70/15/15 (Chronological)",
+        "train_samples": 1380,
+        "val_samples": 280,
+        "test_samples": 280,
+        "data_leakage_prevention": "Scaler fit ONLY on training data. Attack injection applied POST-split for test set simulation."
+    },
+    "model_configuration": {
+        "cnn_filters": 64,
+        "lstm_units": 64,
+        "seq_len": 20
+    },
+    "physics_verification": {
+        "method": "AC Power Flow Residual (Newton-Raphson Mismatch)",
+        "note": "Simplified AC Power Flow Consistency Check (Newton-Raphson Residuals) \u2014 NOT PRODUCTION STATE ESTIMATOR"
+    },
+    "mitigation": {
+        "method": "Measurement Quarantine + State Estimation Reconstruction",
+        "note": "Simulated Mitigation Response \u2014 NO PHYSICAL HARDWARE CONTROL"
+    },
+    "limitations": [
+        "IEEE 14-bus is a benchmark test case, not a real utility grid.",
+        "Load profiles are simulated approximations, not real smart meter data.",
+        "Attacks are synthetic constructs; real APTs may differ.",
+        "Physics verification uses simplified NR residuals, not a full WLS State Estimator.",
+        "No hardware-in-the-loop, no real DNP3/IEC61850 stack.",
+        "System is a research prototype; NOT for operational deployment."
+    ]
+}

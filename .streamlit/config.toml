@@ -1,0 +1,7 @@
+[server]
+headless = true
+port = 8502
+enableXsrfProtection = false
+
+[browser]
+gatherUsageStats = false
