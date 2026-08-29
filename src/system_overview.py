@@ -226,7 +226,7 @@ def create_power_chart(bus_p, bus_q):
 
 def render_system_overview():
 
-    st.title("🛡️ AI-Driven FDIA Detection & Mitigation in Smart Grids")
+    st.title(" AI-Driven FDIA Detection & Mitigation in Smart Grids")
 
     st.subheader(
         "IEEE 14-Bus Benchmark | CNN-BiLSTM + Physics Verification"
@@ -299,7 +299,7 @@ def render_system_overview():
 
     with left:
 
-        st.markdown("### ⚡ Grid Topology")
+        st.markdown("###  Grid Topology")
 
         topology_fig = create_topology_figure(net)
 
@@ -310,7 +310,7 @@ def render_system_overview():
 
     with right:
 
-        st.markdown("### 📊 Real-Time Grid Metrics")
+        st.markdown("###  Real-Time Grid Metrics")
 
         avg_voltage = float(np.mean(bus_vm))
 
@@ -344,7 +344,7 @@ def render_system_overview():
     # VOLTAGE PROFILE
     # ==========================================
 
-    st.markdown("### 📈 Telemetry Trend — Voltage Magnitude")
+    st.markdown("###  Telemetry Trend — Voltage Magnitude")
 
     voltage_fig = create_voltage_chart(bus_vm)
 
@@ -357,7 +357,7 @@ def render_system_overview():
     # POWER PROFILE
     # ==========================================
 
-    st.markdown("### ⚡ Active & Reactive Power")
+    st.markdown("###  Active & Reactive Power")
 
     power_fig = create_power_chart(
         bus_p,
@@ -373,7 +373,7 @@ def render_system_overview():
     # BUS TELEMETRY TABLE
     # ==========================================
 
-    st.markdown("### 📡 Current Bus Telemetry")
+    st.markdown("###  Current Bus Telemetry")
 
     df = pd.DataFrame(
         {
@@ -395,7 +395,7 @@ def render_system_overview():
     # ALERT SUMMARY
     # ==========================================
 
-    st.markdown("### 🚨 Alert Summary")
+    st.markdown("###  Alert Summary")
 
     abnormal_buses = []
 
@@ -407,7 +407,7 @@ def render_system_overview():
                 {
                     "Bus": f"Bus {i + 1}",
                     "Voltage": f"{voltage:.4f} pu",
-                    "Status": "⚠️ Voltage Deviation"
+                    "Status": " Voltage Deviation"
                 }
             )
 
@@ -422,7 +422,7 @@ def render_system_overview():
     else:
 
         st.success(
-            "✓ No voltage-limit violations detected in the current power-flow state."
+            " No voltage-limit violations detected in the current power-flow state."
         )
 
     # ==========================================
@@ -431,18 +431,18 @@ def render_system_overview():
 
     st.divider()
 
-    st.markdown("### 🔄 FDIA Detection Pipeline")
+    st.markdown("###  FDIA Detection Pipeline")
 
     pipeline = st.columns(7)
 
     steps = [
-        "⚡ IEEE 14-Bus",
-        "📡 Telemetry",
-        "⚔️ FDIA",
-        "🧹 Preprocessing",
-        "🧠 CNN-BiLSTM",
-        "⚖️ Physics Check",
-        "🛡️ Mitigation"
+        " IEEE 14-Bus",
+        " Telemetry",
+        " FDIA",
+        " Preprocessing",
+        " CNN-BiLSTM",
+        " Physics Check",
+        " Mitigation"
     ]
 
     for col, step in zip(pipeline, steps):
